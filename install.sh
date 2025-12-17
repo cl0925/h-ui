@@ -53,11 +53,8 @@ echo_content() {
 }
 
 can_connect() {
-  if ping -c2 -i0.3 -W1 "$1" &>/dev/null; then
-    return 0
-  else
-    return 1
-  fi
+  curl -fsSL --connect-timeout 5 "https://$1" >/dev/null 2>&1 && return 0
+  return 1
 }
 
 version_ge() {
