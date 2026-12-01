@@ -445,6 +445,16 @@
               </el-form-item>
             </el-tooltip>
           </el-tab-pane>
+          <el-tab-pane :label="$t('hysteria.ech')" name="ech" v-if="ech">
+            <el-tooltip
+              :content="$t('hysteria.config.ech.keyPath')"
+              placement="bottom"
+            >
+              <el-form-item label="ech.keyPath" prop="ech.keyPath">
+                <el-input v-model="dataForm.ech.keyPath" clearable />
+              </el-form-item>
+            </el-tooltip>
+          </el-tab-pane>
           <el-tab-pane :label="$t('hysteria.obfs')" name="obfs" v-if="obfs">
             <el-tooltip
               :content="$t('hysteria.config.obfs.type')"
@@ -476,6 +486,48 @@
               >
                 <el-input
                   v-model="dataForm.obfs.salamander.password"
+                  clearable
+                />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
+              v-if="dataForm.obfs.type === 'gecko'"
+              :content="$t('hysteria.config.obfs.gecko.password')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="obfs.gecko.password"
+                prop="obfs.gecko.password"
+              >
+                <el-input v-model="dataForm.obfs.gecko.password" clearable />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
+              v-if="dataForm.obfs.type === 'gecko'"
+              :content="$t('hysteria.config.obfs.gecko.minPacketSize')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="obfs.gecko.minPacketSize"
+                prop="obfs.gecko.minPacketSize"
+              >
+                <el-input
+                  v-model.number="dataForm.obfs.gecko.minPacketSize"
+                  clearable
+                />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
+              v-if="dataForm.obfs.type === 'gecko'"
+              :content="$t('hysteria.config.obfs.gecko.maxPacketSize')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="obfs.gecko.maxPacketSize"
+                prop="obfs.gecko.maxPacketSize"
+              >
+                <el-input
+                  v-model.number="dataForm.obfs.gecko.maxPacketSize"
                   clearable
                 />
               </el-form-item>
@@ -574,6 +626,17 @@
                 <el-switch v-model="dataForm.quic.disablePathMTUDiscovery" />
               </el-form-item>
             </el-tooltip>
+            <el-tooltip
+              :content="$t('hysteria.config.quic.disableStatelessReset')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="quic.disableStatelessReset"
+                prop="quic.disableStatelessReset"
+              >
+                <el-switch v-model="dataForm.quic.disableStatelessReset" />
+              </el-form-item>
+            </el-tooltip>
           </el-tab-pane>
           <el-tab-pane
             :label="$t('hysteria.bandwidth')"
@@ -599,6 +662,19 @@
               </el-form-item>
             </el-tooltip>
             <el-tooltip
+              :content="$t('hysteria.config.bandwidth.disableLossCompensation')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="bandwidth.disableLossCompensation"
+                prop="bandwidth.disableLossCompensation"
+              >
+                <el-switch
+                  v-model="dataForm.bandwidth.disableLossCompensation"
+                />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
               :content="$t('hysteria.config.ignoreClientBandwidth')"
               placement="bottom"
             >
@@ -607,6 +683,46 @@
                 prop="ignoreClientBandwidth"
               >
                 <el-switch v-model="dataForm.ignoreClientBandwidth" />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
+              :content="$t('hysteria.config.congestion.type')"
+              placement="bottom"
+            >
+              <el-form-item label="congestion.type" prop="congestion.type">
+                <el-select
+                  v-model="dataForm.congestion.type"
+                  style="width: 100%"
+                >
+                  <el-option
+                    v-for="item in congestionTypes"
+                    :key="item"
+                    :label="item"
+                    :value="item"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
+              v-if="dataForm.congestion.type === 'bbr'"
+              :content="$t('hysteria.config.congestion.bbrProfile')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="congestion.bbrProfile"
+                prop="congestion.bbrProfile"
+              >
+                <el-select
+                  v-model="dataForm.congestion.bbrProfile"
+                  style="width: 100%"
+                >
+                  <el-option
+                    v-for="item in bbrProfiles"
+                    :key="item"
+                    :label="item"
+                    :value="item"
+                  />
+                </el-select>
               </el-form-item>
             </el-tooltip>
           </el-tab-pane>
@@ -995,6 +1111,18 @@
               </el-form-item>
             </el-tooltip>
             <el-tooltip
+              v-if="dataForm.masquerade.type === 'proxy'"
+              :content="$t('hysteria.config.masquerade.proxy.xForwarded')"
+              placement="bottom"
+            >
+              <el-form-item
+                label="masquerade.proxy.xForwarded"
+                prop="masquerade.proxy.xForwarded"
+              >
+                <el-switch v-model="dataForm.masquerade.proxy.xForwarded" />
+              </el-form-item>
+            </el-tooltip>
+            <el-tooltip
               v-if="dataForm.masquerade.type === 'string'"
               :content="$t('hysteria.config.masquerade.string.content')"
               placement="bottom"
@@ -1134,6 +1262,8 @@ const dataFormRules = {
 };
 
 const tlsTypes = ref<string[]>(["tls", "acme"]);
+const congestionTypes = ref<string[]>(["bbr", "reno"]);
+const bbrProfiles = ref<string[]>(["standard", "conservative", "aggressive"]);
 const tlsSniGuards = ref<string[]>(["dns-san", "disable", "strict"]);
 const aclTypes = ref<string[]>(["file", "inline"]);
 const acmeCas = ref<string[]>(["zerossl", "letsencrypt"]);
@@ -1143,10 +1273,12 @@ const dnsNames = ref<string[]>([
   "duckdns",
   "gandi",
   "godaddy",
-  "namedotcom",
+  "namecheap",
+  "njalla",
+  "porkbun",
   "vultr",
 ]);
-const obfsTypes = ref<string[]>(["salamander"]);
+const obfsTypes = ref<string[]>(["salamander", "gecko"]);
 const resolverTypes = ref<string[]>(["tcp", "udp", "tls", "https"]);
 const masqueradeTypes = ref<string[]>(["file", "proxy", "string"]);
 
@@ -1163,6 +1295,7 @@ const state = reactive({
   activeName: "extension",
   tlsType: "acme",
   aclType: "inline",
+  ech: false,
   obfs: false,
   quic: false,
   bandwidth: false,
@@ -1191,6 +1324,7 @@ const {
   dataForm,
   tlsType,
   aclType,
+  ech,
   obfs,
   quic,
   bandwidth,
@@ -1211,6 +1345,12 @@ const {
 
 const tabs = computed(() => {
   let tabs: Tab[] = [];
+  if (!state.ech) {
+    tabs.push({
+      name: "ech",
+      desc: t("hysteria.ech"),
+    });
+  }
   if (!state.obfs) {
     tabs.push({
       name: "obfs",
@@ -1326,6 +1466,7 @@ const handleReset = () => {
   state.activeName = "extension";
   state.tlsType = "acme";
   state.aclType = "inline";
+  state.ech = false;
   state.obfs = false;
   state.quic = false;
   state.bandwidth = false;
@@ -1376,6 +1517,12 @@ const submitForm = () => {
         },
       ];
       updateConfigsApi({ configUpdateDtos: configs });
+
+      if (state.dataForm?.obfs?.type == "salamander") {
+        state.dataForm.obfs.gecko = undefined;
+      } else if (state.dataForm?.obfs?.type == "gecko") {
+        state.dataForm.obfs.salamander = undefined;
+      }
 
       if (state.tlsType == "tls") {
         state.dataForm.acme = undefined;
@@ -1434,6 +1581,9 @@ const submitForm = () => {
         state.dataForm.masquerade.proxy = undefined;
       }
 
+      if (!state.ech) {
+        state.dataForm.ech = undefined;
+      }
       if (!state.obfs) {
         state.dataForm.obfs = undefined;
       }
@@ -1443,6 +1593,7 @@ const submitForm = () => {
       if (!state.bandwidth) {
         state.dataForm.bandwidth = undefined;
         state.dataForm.ignoreClientBandwidth = undefined;
+        state.dataForm.congestion = undefined;
       }
       if (!state.speedTest) {
         state.dataForm.speedTest = undefined;
@@ -1530,6 +1681,7 @@ const setConfig = () => {
       state.tlsType = data?.tls?.cert && data?.tls?.key ? "tls" : "acme";
       state.aclType = data?.acl?.inline ? "inline" : "file";
 
+      state.ech = !!data?.ech;
       state.obfs = !!data?.obfs;
       state.quic = !!data?.quic;
       state.bandwidth = !!data?.bandwidth;
@@ -1557,8 +1709,9 @@ const closeTabPane = (tabPaneName: string) => {
     ElMessage.error("This tab is required");
     return;
   }
-
-  if (tabPaneName === "obfs") {
+  if (tabPaneName === "ech") {
+    state.ech = false;
+  } else if (tabPaneName === "obfs") {
     state.obfs = false;
   } else if (tabPaneName === "quic") {
     state.quic = false;
@@ -1583,7 +1736,9 @@ const closeTabPane = (tabPaneName: string) => {
 };
 
 const handleDropdownClick = (command: string) => {
-  if (command === "obfs") {
+  if (command === "ech") {
+    state.ech = true;
+  } else if (command === "obfs") {
     state.obfs = true;
   } else if (command === "quic") {
     state.quic = true;

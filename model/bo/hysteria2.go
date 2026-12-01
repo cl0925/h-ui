@@ -5,10 +5,12 @@ type Hysteria2ServerConfig struct {
 	Obfs                  *serverConfigObfs           `yaml:"obfs,omitempty" json:"obfs" validate:"omitempty"`
 	TLS                   *serverConfigTLS            `yaml:"tls,omitempty" json:"tls" validate:"omitempty"`
 	ACME                  *serverConfigACME           `yaml:"acme,omitempty" json:"acme" validate:"omitempty"`
+	Ech                   *serverConfigEch            `yaml:"ech,omitempty" json:"ech" validate:"omitempty"`
 	QUIC                  *serverConfigQUIC           `yaml:"quic,omitempty" json:"quic" validate:"omitempty"`
 	Bandwidth             *serverConfigBandwidth      `yaml:"bandwidth,omitempty" json:"bandwidth" validate:"omitempty"`
 	IgnoreClientBandwidth *bool                       `yaml:"ignoreClientBandwidth,omitempty" json:"ignoreClientBandwidth" validate:"omitempty"`
 	SpeedTest             *bool                       `yaml:"speedTest,omitempty" json:"speedTest" validate:"omitempty"`
+	Congestion            *serverConfigCongestion     `yaml:"congestion,omitempty" json:"congestion" validate:"omitempty"`
 	DisableUDP            *bool                       `yaml:"disableUDP,omitempty" json:"disableUDP" validate:"omitempty"`
 	UDPIdleTimeout        *string                     `yaml:"udpIdleTimeout,omitempty" json:"udpIdleTimeout" validate:"omitempty"`
 	Auth                  *ServerConfigAuth           `yaml:"auth,omitempty" json:"-" validate:"omitempty"`
@@ -24,9 +26,16 @@ type serverConfigObfsSalamander struct {
 	Password *string `yaml:"password,omitempty" json:"password" validate:"required"`
 }
 
+type serverConfigObfsGecko struct {
+	Password      *string `yaml:"password,omitempty" json:"password" validate:"required"`
+	MinPacketSize *uint64 `yaml:"minPacketSize,omitempty" json:"minPacketSize" validate:"required"`
+	MaxPacketSize *uint64 `yaml:"maxPacketSize,omitempty" json:"maxPacketSize" validate:"required"`
+}
+
 type serverConfigObfs struct {
 	Type       *string                     `yaml:"type,omitempty" json:"type" validate:"required"`
-	Salamander *serverConfigObfsSalamander `yaml:"salamander,omitempty" json:"salamander" validate:"required"`
+	Salamander *serverConfigObfsSalamander `yaml:"salamander,omitempty" json:"salamander" validate:"omitempty"`
+	Gecko      *serverConfigObfsGecko      `yaml:"gecko,omitempty" json:"gecko" validate:"omitempty"`
 }
 
 type serverConfigTLS struct {
@@ -70,6 +79,10 @@ type serverConfigACMEDNS struct {
 	Config map[string]string `yaml:"config,omitempty" json:"config" validate:"required"`
 }
 
+type serverConfigEch struct {
+	KeyPath string `yaml:"keyPath,omitempty" json:"keyPath" validate:"required"`
+}
+
 type serverConfigQUIC struct {
 	InitStreamReceiveWindow     *uint64 `yaml:"initStreamReceiveWindow,omitempty" json:"initStreamReceiveWindow" validate:"omitempty"`
 	MaxStreamReceiveWindow      *uint64 `yaml:"maxStreamReceiveWindow,omitempty" json:"maxStreamReceiveWindow" validate:"omitempty"`
@@ -78,11 +91,18 @@ type serverConfigQUIC struct {
 	MaxIdleTimeout              *string `yaml:"maxIdleTimeout,omitempty" json:"maxIdleTimeout" validate:"omitempty"`
 	MaxIncomingStreams          *int64  `yaml:"maxIncomingStreams,omitempty" json:"maxIncomingStreams" validate:"omitempty"`
 	DisablePathMTUDiscovery     *bool   `yaml:"disablePathMTUDiscovery,omitempty" json:"disablePathMTUDiscovery" validate:"omitempty"`
+	DisableStatelessReset       *bool   `yaml:"disableStatelessReset,omitempty" json:"disableStatelessReset" validate:"omitempty"`
 }
 
 type serverConfigBandwidth struct {
-	Up   *string `yaml:"up,omitempty" json:"up" validate:"required"`
-	Down *string `yaml:"down,omitempty" json:"down" validate:"required"`
+	Up                      *string `yaml:"up,omitempty" json:"up" validate:"required"`
+	Down                    *string `yaml:"down,omitempty" json:"down" validate:"required"`
+	DisableLossCompensation *bool   `yaml:"disableLossCompensation,omitempty" json:"disableLossCompensation" validate:"required"`
+}
+
+type serverConfigCongestion struct {
+	Type       *string `yaml:"type,omitempty" json:"type" validate:"required"`
+	BbrProfile *string `yaml:"bbrProfile,omitempty" json:"bbrProfile" validate:"required"`
 }
 
 type ServerConfigAuthHTTP struct {
@@ -186,6 +206,7 @@ type serverConfigMasqueradeProxy struct {
 	URL         *string `yaml:"url,omitempty" json:"url" validate:"required"`
 	RewriteHost *bool   `yaml:"rewriteHost,omitempty" json:"rewriteHost" validate:"required"`
 	Insecure    *bool   `yaml:"insecure,omitempty" json:"insecure" validate:"required"`
+	XForwarded  *bool   `yaml:"xForwarded,omitempty" json:"xForwarded" validate:"required"`
 }
 
 type serverConfigMasqueradeString struct {

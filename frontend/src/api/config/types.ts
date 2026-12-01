@@ -49,10 +49,18 @@ export interface Hysteria2ServerConfig {
     altHTTPPort: number;
     altTLSALPNPort: number;
   };
+  ech?: {
+    keyPath: string;
+  };
   obfs?: {
     type: string;
-    salamander: {
+    salamander?: {
       password: string;
+    };
+    gecko?: {
+      password: string;
+      minPacketSize: number;
+      maxPacketSize: number;
     };
   };
   quic?: {
@@ -63,12 +71,18 @@ export interface Hysteria2ServerConfig {
     maxIdleTimeout?: string;
     maxIncomingStreams?: number;
     disablePathMTUDiscovery?: boolean;
+    disableStatelessReset?: boolean;
   };
   bandwidth?: {
     up: string;
     down: string;
+    disableLossCompensation: boolean;
   };
   ignoreClientBandwidth?: boolean;
+  congestion?: {
+    type: string;
+    bbrProfile: string;
+  };
   speedTest?: boolean;
   disableUDP?: boolean;
   udpIdleTimeout?: string;
@@ -122,6 +136,7 @@ export interface Hysteria2ServerConfig {
       url: string;
       rewriteHost: boolean;
       insecure: boolean;
+      xForwarded: boolean;
     };
     string?: {
       content: string;
@@ -163,10 +178,18 @@ export const defaultHysteria2ServerConfig: Hysteria2ServerConfig = {
     altHTTPPort: 80,
     altTLSALPNPort: 443,
   },
+  ech: {
+    keyPath: "ech.pem",
+  },
   obfs: {
     type: "salamander",
     salamander: {
       password: "cry_me_a_r1ver",
+    },
+    gecko: {
+      password: "cry_me_a_r1ver",
+      minPacketSize: 512,
+      maxPacketSize: 1200,
     },
   },
   quic: {
@@ -177,12 +200,18 @@ export const defaultHysteria2ServerConfig: Hysteria2ServerConfig = {
     maxIdleTimeout: "30s",
     maxIncomingStreams: 1024,
     disablePathMTUDiscovery: false,
+    disableStatelessReset: false,
   },
   bandwidth: {
     up: "1 gbps",
     down: "1 gbps",
+    disableLossCompensation: false,
   },
   ignoreClientBandwidth: false,
+  congestion: {
+    type: "bbr",
+    bbrProfile: "standard",
+  },
   speedTest: false,
   disableUDP: false,
   udpIdleTimeout: "60s",
@@ -236,6 +265,7 @@ export const defaultHysteria2ServerConfig: Hysteria2ServerConfig = {
       url: "",
       rewriteHost: true,
       insecure: false,
+      xForwarded: false,
     },
     string: {
       content: "hello stupid world",

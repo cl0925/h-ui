@@ -22,5 +22,4 @@ func MonitorHysteria2(c *gin.Context) {
 		return
 	}
 	vo.Success(hysteria2MonitorVo, c)
-	return
 }
